@@ -1,0 +1,23 @@
+{
+  "name": "vouch-night-handover",
+  "version": "1.0.0",
+  "description": "Night-Shift Handover Service for hotel morning managers — ingests structured JSON events and multilingual free-text logs, reconciles threads across nights, and guarantees source-grounded output.",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "dev": "tsc -p tsconfig.json && node dist/server.js",
+    "test": "tsc -p tsconfig.json && node --test dist/tests/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
