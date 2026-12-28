@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Night-Shift Handover — Morning Manager Briefing</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #263348;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --act: #ef4444;
+      --act-bg: rgba(239, 68, 68, 0.14);
+      --pending: #f59e0b;
+      --pending-bg: rgba(245, 158, 11, 0.14);
+      --fyi: #38bdf8;
+      --fyi-bg: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --accent: #6366f1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    button, input[type="date"] {
+      font: inherit;
+      font-size: 0.86rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: #64748b; background: var(--surface-2); }
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.danger {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kpi .val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .kpi.act .val { color: #f87171; }
+    .kpi.pending .val { color: #fbbf24; }
+    .kpi.fyi .val { color: #38bdf8; }
+    .kpi.warn .val { color: #fb923c; }
+
+    .banner {
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+    .banner.warning {
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+    .banner.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .banner h3 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+    }
+    .banner ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-group button {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .card.priority-act { border-left-color: var(--act); }
+    .card.priority-pending { border-left-color: var(--pending); }
+    .card.priority-fyi { border-left-color: var(--fyi); }
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge.act { background: var(--act-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .badge.pending { background: var(--pending-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge.fyi { background: var(--fyi-bg); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .badge.state { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid #475569; }
+    .badge.state-newly_resolved { background: var(--ok-bg); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .badge.flag { background: rgba(251, 146, 60, 0.16); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.45); }
+
+    .item-text {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .refs-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .refs-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+    .ref-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #a5b4fc;
+    }
+    .ref-btn.open {
+      background: #312e81;
+      border-color: #818cf8;
+      color: #fff;
+    }
+    .evidence-drawer {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .evidence-box {
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .evidence-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .evidence-text {
+      margin: 0;
+      font-size: 0.87rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .skeleton {
+      height: 92px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #1e293b 25%, #2a3950 50%, #1e293b 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      border: 1px solid var(--border);
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+    }
+    details.payload-editor {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+    }
+    details.payload-editor summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 760px) {
+      .editor-grid { grid-template-columns: 1fr; }
+    }
+    textarea {
+      width: 100%;
+      min-height: 210px;
+      background: #0b1220;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      resize: vertical;
+    }
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .meta-line {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1 id="hotelTitle">Night-Shift Handover</h1>
+        <p id="shiftSubtitle">Loading sample dataset...</p>
+      </div>
+      <div class="controls">
+        <button id="btnMay29" type="button">2026-05-29 (Fri)</button>
+        <button id="btnMay30" type="button" class="active">2026-05-30 (Sat)</button>
+        <input id="datePicker" type="date" value="2026-05-30" aria-label="Morning date" />
+        <button id="btnRun" type="button" class="primary">Generate Handover</button>
+      </div>
+    </header>
+
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi act"><div class="label">Act Now</div><div class="val" id="kpiAct">—</div></div>
+      <div class="kpi pending"><div class="label">Pending / Follow-Up</div><div class="val" id="kpiPending">—</div></div>
+      <div class="kpi fyi"><div class="label">FYI / Resolved</div><div class="val" id="kpiFyi">—</div></div>
+      <div class="kpi warn"><div class="label">Warnings</div><div class="val" id="kpiWarn">—</div></div>
+    </div>
+
+    <div id="errorHost"></div>
+    <div id="warningsHost"></div>
+
+    <div class="toolbar">
+      <div class="filter-group" id="priorityFilters">
+        <button type="button" data-priority="all" class="active">All Priorities</button>
+        <button type="button" data-priority="act">Act</button>
+        <button type="button" data-priority="pending">Pending</button>
+        <button type="button" data-priority="fyi">FYI</button>
+      </div>
+      <div class="meta-line" id="cutoffMeta">Cutoff: 07:00 local time</div>
+    </div>
+
+    <div id="itemsHost" class="list"></div>
+
+    <details class="payload-editor">
+      <summary>Inspect / Edit Input Feed (JSON Events &amp; Free-Text Prose Logs)</summary>
+      <div class="editor-grid">
+        <div>
+          <label for="eventsEditor" class="meta-line">Structured Events JSON (array)</label>
+          <textarea id="eventsEditor" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <label for="proseEditor" class="meta-line">Free-Text Night Logs (proseText)</label>
+          <textarea id="proseEditor" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="editor-actions">
+        <button type="button" id="btnApplyCustom" class="primary">Run POST /handover with Edited Input</button>
+        <button type="button" id="btnResetSample">Reset to Sample Data</button>
+        <button type="button" id="btnEmptyFeed">Test Empty Feed</button>
+        <button type="button" id="btnSimulateError" class="danger">Simulate 500 Failure</button>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        hotel: { id: 'lumen-sg', name: 'Lumen Boutique Hotel', timezone: '+08:00' },
+        events: [],
+        proseText: '',
+        morningDate: '2026-05-30',
+        priorityFilter: 'all',
+        lastResult: null,
+        simulateFailureNext: false,
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function setDateSelection(ymd) {
+        state.morningDate = ymd;
+        el('datePicker').value = ymd;
+        el('btnMay29').classList.toggle('active', ymd === '2026-05-29');
+        el('btnMay30').classList.toggle('active', ymd === '2026-05-30');
+      }
+
+      function renderLoading() {
+        clearNode(el('errorHost'));
+        clearNode(el('warningsHost'));
+        const host = el('itemsHost');
+        clearNode(host);
+        for (let i = 0; i < 4; i++) {
+          const sk = document.createElement('div');
+          sk.className = 'skeleton';
+          host.appendChild(sk);
+        }
+      }
+
+      function renderError(message, details) {
+        clearNode(el('itemsHost'));
+        clearNode(el('warningsHost'));
+        el('kpiAct').textContent = '—';
+        el('kpiPending').textContent = '—';
+        el('kpiFyi').textContent = '—';
+        el('kpiWarn').textContent = '—';
+
+        const host = el('errorHost');
+        clearNode(host);
+        const box = document.createElement('div');
+        box.className = 'banner error';
+
+        const textWrap = document.createElement('div');
+        const h3 = document.createElement('h3');
+        h3.textContent = 'Handover request failed';
+        textWrap.appendChild(h3);
+
+        const p = document.createElement('div');
+        p.textContent = message;
+        textWrap.appendChild(p);
+
+        if (Array.isArray(details) && details.length > 0) {
+          const ul = document.createElement('ul');
+          details.forEach((d) => {
+            const li = document.createElement('li');
+            li.textContent = String(d);
+            ul.appendChild(li);
+          });
+          textWrap.appendChild(ul);
+        }
+
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'primary';
+        retryBtn.textContent = 'Retry';
+        retryBtn.addEventListener('click', () => {
+          state.simulateFailureNext = false;
+          runHandover();
+        });
+
+        box.appendChild(textWrap);
+        box.appendChild(retryBtn);
+        host.appendChild(box);
+      }
+
+      function formatStateLabel(s) {
+        const labels = {
+          still_open: 'Still Open',
+          new_tonight: 'New Tonight',
+          newly_resolved: 'Newly Resolved',
+          resolved_earlier: 'Resolved Earlier',
+        };
+        return labels[s] || s;
+      }
+
+      function formatFlagLabel(f) {
+        return f.replace(/_/g, ' ');
+      }
+
+      function renderResult(data) {
+        state.lastResult = data;
+        clearNode(el('errorHost'));
+
+        const items = Array.isArray(data.items) ? data.items : [];
+        const sources = data.sources || {};
+        const warnings = Array.isArray(data.warnings) ? data.warnings : [];
+
+        const hotelName = (data.hotel && data.hotel.name) || state.hotel.name || 'Hotel';
+        const tz = (data.hotel && data.hotel.timezone) || state.hotel.timezone || '';
+        el('hotelTitle').textContent = hotelName + ' — Morning Handover';
+        el('shiftSubtitle').textContent = 'Morning of ' + data.morningDate + ' (07:00 ' + tz + ' shift cutoff)';
+        el('cutoffMeta').textContent = 'Cutoff: ' + (data.shiftCutoff || (data.morningDate + 'T07:00:00' + tz)) + ' · ' + Object.keys(sources).length + ' verified sources';
+
+        el('kpiAct').textContent = String(items.filter((i) => i.priority === 'act').length);
+        el('kpiPending').textContent = String(items.filter((i) => i.priority === 'pending').length);
+        el('kpiFyi').textContent = String(items.filter((i) => i.priority === 'fyi').length);
+        el('kpiWarn').textContent = String(warnings.length);
+
+        // Render warnings safely via textContent
+        const warnHost = el('warningsHost');
+        clearNode(warnHost);
+        if (warnings.length > 0) {
+          const box = document.createElement('div');
+          box.className = 'banner warning';
+          const h3 = document.createElement('h3');
+          h3.textContent = 'Attention / System Warnings (' + warnings.length + ')';
+          box.appendChild(h3);
+          const ul = document.createElement('ul');
+          warnings.forEach((w) => {
+            const li = document.createElement('li');
+            li.textContent = String(w);
+            ul.appendChild(li);
+          });
+          box.appendChild(ul);
+          warnHost.appendChild(box);
+        }
+
+        // Render items filtered by priority
+        const host = el('itemsHost');
+        clearNode(host);
+
+        const filtered = state.priorityFilter === 'all'
+          ? items
+          : items.filter((i) => i.priority === state.priorityFilter);
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-box';
+          empty.textContent = items.length === 0
+            ? 'No handover items returned for this morning.'
+            : 'No items match the selected priority filter.';
+          host.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'card priority-' + item.priority;
+
+          const top = document.createElement('div');
+          top.className = 'card-top';
+
+          const pBadge = document.createElement('span');
+          pBadge.className = 'badge ' + item.priority;
+          pBadge.textContent = item.priority;
+          top.appendChild(pBadge);
+
+          const sBadge = document.createElement('span');
+          sBadge.className = 'badge state state-' + item.state;
+          sBadge.textContent = formatStateLabel(item.state);
+          top.appendChild(sBadge);
+
+          if (Array.isArray(item.flags)) {
+            item.flags.forEach((flag) => {
+              const fBadge = document.createElement('span');
+              fBadge.className = 'badge flag';
+              fBadge.textContent = formatFlagLabel(flag);
+              top.appendChild(fBadge);
+            });
+          }
+
+          card.appendChild(top);
+
+          const textEl = document.createElement('p');
+          textEl.className = 'item-text';
+          textEl.textContent = item.text;
+          card.appendChild(textEl);
+
+          // Clickable source evidence pills (strictly textContent-rendered)
+          const refsRow = document.createElement('div');
+          refsRow.className = 'refs-row';
+          const refsLabel = document.createElement('span');
+          refsLabel.className = 'refs-label';
+          refsLabel.textContent = 'Sources:';
+          refsRow.appendChild(refsLabel);
+
+          const drawer = document.createElement('div');
+          drawer.className = 'evidence-drawer';
+          drawer.style.display = 'none';
+
+          const openRefs = new Set();
+
+          function refreshDrawer() {
+            clearNode(drawer);
+            if (openRefs.size === 0) {
+              drawer.style.display = 'none';
+              return;
+            }
+            drawer.style.display = 'flex';
+            openRefs.forEach((refId) => {
+              const src = sources[refId];
+              const box = document.createElement('div');
+              box.className = 'evidence-box';
+
+              const meta = document.createElement('div');
+              meta.className = 'evidence-meta';
+              const metaParts = [refId];
+              if (src && src.timestamp) metaParts.push(src.timestamp);
+              if (src && src.room) metaParts.push('Room ' + src.room);
+              if (src && src.guest) metaParts.push(src.guest);
+              if (src && src.shiftLabel) metaParts.push(src.shiftLabel);
+              meta.textContent = metaParts.join(' · ');
+              box.appendChild(meta);
+
+              const body = document.createElement('p');
+              body.className = 'evidence-text';
+              body.textContent = src ? src.text : '(Source entry not found)';
+              box.appendChild(body);
+
+              drawer.appendChild(box);
+            });
+          }
+
+          (item.refs || []).forEach((refId) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ref-btn';
+            btn.textContent = refId;
+            btn.addEventListener('click', () => {
+              if (openRefs.has(refId)) {
+                openRefs.delete(refId);
+                btn.classList.remove('open');
+              } else {
+                openRefs.add(refId);
+                btn.classList.add('open');
+              }
+              refreshDrawer();
+            });
+            refsRow.appendChild(btn);
+          });
+
+          card.appendChild(refsRow);
+          card.appendChild(drawer);
+          host.appendChild(card);
+        });
+      }
+
+      async function runHandover() {
+        renderLoading();
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.simulateFailureNext) {
+          headers['X-Simulate-Failure'] = '1';
+          state.simulateFailureNext = false;
+        }
+        try {
+          const res = await fetch('/handover', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              hotel: state.hotel,
+              events: state.events,
+              proseText: state.proseText,
+              morningDate: state.morningDate,
+            }),
+          });
+          const payload = await res.json().catch(() => null);
+          if (!res.ok) {
+            const msg = (payload && (payload.message || payload.error)) || ('HTTP ' + res.status);
+            renderError(msg, payload && payload.details);
+            return;
+          }
+          renderResult(payload);
+        } catch (err) {
+          renderError('Network error while contacting POST /handover: ' + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      async function loadSample() {
+        renderLoading();
+        try {
+          const res = await fetch('/api/sample');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const sample = await res.json();
+          state.hotel = sample.hotel;
+          state.events = sample.events;
+          state.proseText = sample.proseText;
+          el('eventsEditor').value = JSON.stringify(sample.events, null, 2);
+          el('proseEditor').value = sample.proseText;
+          await runHandover();
+        } catch (err) {
+          renderError('Failed to load sample dataset: ' + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      el('btnMay29').addEventListener('click', () => {
+        setDateSelection('2026-05-29');
+        runHandover();
+      });
+      el('btnMay30').addEventListener('click', () => {
+        setDateSelection('2026-05-30');
+        runHandover();
+      });
+      el('datePicker').addEventListener('change', (e) => {
+        setDateSelection(e.target.value);
+      });
+      el('btnRun').addEventListener('click', () => {
+        setDateSelection(el('datePicker').value);
+        runHandover();
+      });
+
+      el('priorityFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-priority]');
+        if (!btn) return;
+        state.priorityFilter = btn.getAttribute('data-priority') || 'all';
+        el('priorityFilters').querySelectorAll('button').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        if (state.lastResult) renderResult(state.lastResult);
+      });
+
+      el('btnApplyCustom').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(el('eventsEditor').value || '[]');
+          state.events = parsed;
+          state.proseText = el('proseEditor').value || '';
+          runHandover();
+        } catch (err) {
+          renderError('Invalid JSON in Events Editor: ' + err.message);
+        }
+      });
+
+      el('btnResetSample').addEventListener('click', () => {
+        loadSample();
+      });
+
+      el('btnEmptyFeed').addEventListener('click', () => {
+        state.events = [];
+        state.proseText = '';
+        el('eventsEditor').value = '[]';
+        el('proseEditor').value = '';
+        runHandover();
+      });
+
+      el('btnSimulateError').addEventListener('click', () => {
+        state.simulateFailureNext = true;
+        runHandover();
+      });
+
+      loadSample();
+    })();
+  </script>
+</body>
+</html>
