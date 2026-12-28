@@ -1,0 +1,12 @@
+{
+  "name": "vouch-handover-functions",
+  "description": "Cloud Functions v2 wrapper for Vouch Night-Shift Handover API",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "firebase-functions": "^6.3.2"
+  }
+}

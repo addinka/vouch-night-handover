@@ -5,3 +5,9 @@ functions/lib/
 .firebase/
 .env
 *.log
+functions/node_modules/
+functions/dist/
+functions/data/
+functions/public/
+firebase-debug*.log
+.firebase/

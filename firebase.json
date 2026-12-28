@@ -1,0 +1,46 @@
+{
+  "hosting": {
+    "site": "vouch-handover-ade",
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/handover",
+        "function": {
+          "functionId": "vouchHandoverApi",
+          "region": "asia-southeast1"
+        }
+      },
+      {
+        "source": "/health",
+        "function": {
+          "functionId": "vouchHandoverApi",
+          "region": "asia-southeast1"
+        }
+      },
+      {
+        "source": "/api/**",
+        "function": {
+          "functionId": "vouchHandoverApi",
+          "region": "asia-southeast1"
+        }
+      }
+    ]
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "vouch-handover-api",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
+    }
+  ]
+}
