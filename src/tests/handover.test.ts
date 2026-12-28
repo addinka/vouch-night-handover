@@ -260,7 +260,10 @@ describe('Night-Shift Handover API', () => {
     assertGroundedAndWithinCutoff(body, '2026-07-11T07:00:00+02:00');
     assert.equal(body.sources['alp_future'], undefined, '07:05 event must be excluded');
     assert.equal(body.sources['alp_1'].text, xssPayload, 'verbatim source preserved');
-    assert.ok(body.items.some((i) => i.room === '505' && i.priority === 'act'));
+    const r505 = body.items.find((i) => i.room === '505');
+    assert.ok(r505 && r505.priority === 'act');
+    assert.doesNotMatch(r505.text, /NOT 2026-07-11/, 'same-morning entry must not say NOT <same date>');
+    assert.doesNotMatch(r505.text, /\bcash\b/i, 'must not fabricate cash when source did not mention cash');
   });
 
   it('returns 400 for malformed JSON, invalid dates, bad timezones, and invalid event timestamps', async () => {

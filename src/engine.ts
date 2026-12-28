@@ -461,16 +461,25 @@ function summarizeThread(
       const shiftMorningYmd = addDaysYmd(shiftNightYmd, 1);
       flags.push('relative_date_anchored');
       if (!touchedTonight && !isResolved) flags.push('no_resolution_logged');
-      const hasPassportOrCash = /护照|现金|\bpassport\b|\bcash\b/i.test(latest.description);
+      const hasPassport = /护照|\bpassport\b/i.test(latest.description);
+      const hasCash = /现金|\bcash\b/i.test(latest.description);
+      const insideItems = [hasPassport ? 'passport' : '', hasCash ? 'cash' : ''].filter(Boolean);
+      const insidePhrase = insideItems.length ? ` with guest ${insideItems.join(' and ')} inside` : '';
       const hasFlight = /赶飞机|\bflight\b|\bairport\b/i.test(latest.description);
+      const hasResetFailed = /重设密码|reset/i.test(latest.description);
+      const notTodaySuffix = shiftMorningYmd !== morningDate ? `, NOT ${morningDate}` : '';
       const anchorNote = first.shiftLabel
-        ? `logged during "${first.shiftLabel}" (relative "tomorrow morning" refers to ${shiftMorningYmd} morning, NOT ${morningDate})`
-        : `logged on night of ${shiftNightYmd} (relative "tomorrow morning" refers to ${shiftMorningYmd} morning, NOT ${morningDate})`;
-      text = `${subject || 'Guest room'}: Room safe locked${
-        hasPassportOrCash ? ' with guest passport and cash inside' : ''
-      }; password reset failed and urgent vendor/maintenance opening was needed${
+        ? `logged during "${first.shiftLabel}" (relative "tomorrow morning" refers to ${shiftMorningYmd} morning${notTodaySuffix})`
+        : `logged on night of ${shiftNightYmd} (relative "tomorrow morning" refers to ${shiftMorningYmd} morning${notTodaySuffix})`;
+      text = `${subject || 'Guest room'}: Room safe locked${insidePhrase}; ${
+        hasResetFailed ? 'password reset failed and ' : ''
+      }urgent vendor/maintenance opening needed${
         hasFlight ? ' ahead of a morning flight' : ''
-      }. Entry was ${anchorNote} with no subsequent resolution logged — confirm immediately whether the safe was opened and the guest departed.`;
+      }. Entry was ${anchorNote}${
+        !touchedTonight && !isResolved
+          ? ' with no subsequent resolution logged — confirm immediately whether the safe was opened and the guest departed.'
+          : ' — arrange safe opening immediately.'
+      }`;
       break;
     }
 
