@@ -32,4 +32,4 @@ This document summarizes the key prompts, design checkpoints, and verification l
   - **Fix & Verification:** Updated `package.json` to `node --test dist/tests` and added an explicit cross-offset UTC (`Z` vs `+08:00`) boundary test (`07:00:00` inclusive vs `07:00:01` excluded). Re-ran `npm test` → **9/9 tests passed** (Commit `808ad81`).
 
 ## 4. Production Deployment & Live Endpoint Verification
-- Deployed an isolated Firebase Hosting site (`https://vouch-handover-ade.web.app`) backed by Cloud Functions v2 (`vouchHandoverApi` in `asia-southeast1`), verified live `GET /`, `GET /health`, `POST /handover` (`2026-05-29`, `2026-05-30`, empty feed, malformed JSON `400`), and pushed full un-squashed commit history to `https://github.com/adetrias/vouch-night-handover`.
+- Deployed an isolated Firebase Hosting site (`https://vouch-handover-ade.web.app`) backed by Cloud Functions v2 (`vouchHandoverApi` in `asia-southeast1`), verified live `GET /`, `GET /health`, `POST /handover` (`2026-05-29`, `2026-05-30`, empty feed, malformed JSON `400`), and pushed full un-squashed commit history to `https://github.com/addinka/vouch-night-handover`.
